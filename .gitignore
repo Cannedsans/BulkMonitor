@@ -1,0 +1,17 @@
+# Ambiente local
+.env
+
+# Build/IDE
+/build/
+/dist/
+/nbproject/private/
+
+# Backups locais
+/backups/
+
+# SO/editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
