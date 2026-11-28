@@ -535,12 +535,18 @@ public class TelaCadastroRegistro extends javax.swing.JFrame {
         }
 
     }//GEN-LAST:event_CadastrarActionPerformed
+    // Substitua parseDecimalObrigatorio por este método em TelaCadastroRegistro.java:
+
     private BigDecimal parseDecimalObrigatorio(JTextField campo, String nomeCampo) throws NumberFormatException {
         String texto = campo.getText().trim().replace(",", ".");
         if (texto.isEmpty()) {
             throw new NumberFormatException("Campo vazio: " + nomeCampo);
         }
-        return new BigDecimal(texto);
+        BigDecimal valor = new BigDecimal(texto);
+        if ("Altura".equals(nomeCampo) && valor.compareTo(new BigDecimal("3.00")) > 0) {
+            valor = valor.divide(new BigDecimal("100"), 2, java.math.RoundingMode.HALF_UP);
+        }
+        return valor;
     }
 
     // Converte campo opcional: se vazio, retorna null; se preenchido, valida número

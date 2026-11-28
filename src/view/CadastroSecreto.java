@@ -3,33 +3,36 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package view;
+
 import conexao.Conexao;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import javax.swing.JOptionPane;
+
 /**
  *
  * @author joaof
  */
 public class CadastroSecreto extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(CadastroSecreto.class.getName());
-    
+
     public Connection conexao;
+
     /**
      * Creates new form CadastroSecreto
      */
     public CadastroSecreto() {
         initComponents();
-        
+
         try {
             this.conexao = Conexao.conectar();
             System.out.println("Conexão realizada com sucesso");
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this, "Erro ao conectar com o banco de dados: " + e.getMessage());
         }
-                
+
     }
 
     /**
@@ -144,21 +147,23 @@ public class CadastroSecreto extends javax.swing.JFrame {
 
         String sql = "INSERT INTO Personais (nome, senha) VALUES (?, ?)";
 
-        try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+        // Dentro de jButton1ActionPerformed, substitua o bloco do INSERT por este:
+        try (Connection conn = (this.conexao != null && !this.conexao.isClosed()) ? this.conexao : Conexao.conectar(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+
             stmt.setString(1, nome);
             stmt.setString(2, senha);
-            
             stmt.executeUpdate();
-            
+
             JOptionPane.showMessageDialog(this, "Personal cadastrado com sucesso!");
-            
-            // Limpa os campos após o cadastro
             campoNome.setText("");
             campoSenha.setText("");
             campoConfirm.setText("");
-            
+
+            if (this.conexao != null && !this.conexao.isClosed()) {
+                this.conexao.close();
+            }
             this.dispose();
-            
+
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this, "Erro ao cadastrar no banco de dados: " + e.getMessage());
         }

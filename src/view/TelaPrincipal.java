@@ -346,14 +346,16 @@ public class TelaPrincipal extends javax.swing.JFrame {
 
     private void novoClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_novoClienteActionPerformed
         TelaCadastroCliente telaCadastro = new TelaCadastroCliente(this.idPersonalLogado);
-
-        // 2. Torna a janela visível na tela
+        telaCadastro.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        telaCadastro.setLocationRelativeTo(this);
+        telaCadastro.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                carregarClientes();
+                carregarTabelaAlunos();
+            }
+        });
         telaCadastro.setVisible(true);
-
-        // (Opcional) Se você quiser centralizar a janela na tela:
-        telaCadastro.setLocationRelativeTo(null);
-
-        carregarClientes();
     }//GEN-LAST:event_novoClienteActionPerformed
 
     private void clientesBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clientesBoxActionPerformed
@@ -365,10 +367,28 @@ public class TelaPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_jComboBox3ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        TelaCadastroRegistro tcm = new TelaCadastroRegistro(this.idClienteSelecionadoGlobal);
-        tcm.setLocationRelativeTo(null);
-        tcm.setVisible(true);
-        carregarClientes();
+        if (this.idClienteSelecionadoGlobal <= 0) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Selecione um cliente antes de adicionar um registro.",
+                    "Aviso",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        TelaCadastroRegistro tcr = new TelaCadastroRegistro(this.idClienteSelecionadoGlobal);
+        tcr.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        tcr.setLocationRelativeTo(this);
+        tcr.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                carregarTabelaAlunos();
+                carregarMetasCliente();
+                carregarHistoricoCliente();
+            }
+        });
+        tcr.setVisible(true);
 
     }//GEN-LAST:event_jButton2ActionPerformed
 

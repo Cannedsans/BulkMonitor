@@ -304,3 +304,93 @@ SELECT `dias ativa`, objetivo, percentual_restante
 FROM vw_progresso_metas vpm
 WHERE vpm.id_cliente = 1;
 
+UPDATE Clientes
+SET objetivo = 'Manutenção'
+WHERE id_cliente = 1
+  AND personal_id = 1
+LIMIT 1;
+
+-- Exemplo de manutenção em metas pendentes antigas com limite
+UPDATE Metas
+SET medida_alvo = ROUND(medida_alvo * 0.98, 2)
+WHERE concluido = FALSE
+  AND data_criacao < '2026-02-01'
+LIMIT 2;
+
+-- Remove uma avaliação específica de teste (ex.: registro duplicado ou incorreto)
+DELETE FROM Avaliacoes
+WHERE id_avaliacao = 8
+  AND id_cliente = 8
+LIMIT 1;
+
+-- ===================================
+-- Consultas Analíticas (DQL)
+-- ===================================
+
+SELECT
+    p.nome AS personal,
+    c.nome AS cliente,
+    c.objetivo,
+    m.parte AS meta_parte,
+    m.media_inicial,
+    m.medida_alvo,
+    m.concluido,
+    a.data_avaliacao AS ultima_avaliacao,
+    a.peso AS peso_atual
+FROM Personais p
+INNER JOIN Clientes c
+    ON c.personal_id = p.id_personal
+LEFT JOIN Metas m
+    ON m.id_cliente = c.id_cliente
+LEFT JOIN Avaliacoes a
+    ON a.id_cliente = c.id_cliente
+   AND a.id_avaliacao = (
+       SELECT MAX(a2.id_avaliacao)
+       FROM Avaliacoes a2
+       WHERE a2.id_cliente = c.id_cliente
+   )
+ORDER BY p.nome, c.nome;
+
+SELECT
+    c.id_cliente,
+    c.nome,
+    c.data_nas,
+    c.objetivo,
+    m.parte
+FROM Clientes c
+LEFT JOIN Metas m
+    ON m.id_cliente = c.id_cliente
+WHERE (c.objetivo IN ('Hipertrofia', 'Perda de peso') OR c.objetivo = 'Condicionamento')
+  AND c.data_nas BETWEEN '1988-01-01' AND '1998-12-31'
+  AND c.nome LIKE '%a%'
+  AND c.nome NOT LIKE '_a%'; -- ex.: nomes cuja 2ª letra não seja 'a'
+
+-- Exemplo adicional de LIKE com curinga '_' em parte de meta
+SELECT
+    id_medida,
+    parte,
+    media_inicial,
+    medida_alvo
+FROM Metas
+WHERE parte LIKE 'Pe_to%'
+   OR parte LIKE 'C_ntura%';
+
+SELECT
+    p.id_personal,
+    p.nome AS personal,
+    COUNT(DISTINCT c.id_cliente) AS total_clientes,
+    COUNT(m.id_medida) AS total_metas,
+    ROUND(AVG(a.peso), 2) AS peso_medio,
+    MIN(a.peso) AS menor_peso,
+    MAX(a.peso) AS maior_peso,
+    SUM(CASE WHEN m.concluido = TRUE THEN 1 ELSE 0 END) AS metas_concluidas
+FROM Personais p
+LEFT JOIN Clientes c
+    ON c.personal_id = p.id_personal
+LEFT JOIN Avaliacoes a
+    ON a.id_cliente = c.id_cliente
+LEFT JOIN Metas m
+    ON m.id_cliente = c.id_cliente
+GROUP BY p.id_personal, p.nome
+HAVING COUNT(DISTINCT c.id_cliente) >= 1
+ORDER BY total_clientes DESC, p.nome ASC;

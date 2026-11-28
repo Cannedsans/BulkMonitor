@@ -10,6 +10,7 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import javax.swing.JOptionPane;
 import java.sql.ResultSet;
+
 /**
  *
  * @author joaof
@@ -24,7 +25,7 @@ public class TelaLogin extends javax.swing.JFrame {
      */
     public TelaLogin() {
         initComponents();
-        
+
         try {
             this.conexao = Conexao.conectar();
             System.out.println("Conexão realizada com sucesso");
@@ -151,50 +152,59 @@ public class TelaLogin extends javax.swing.JFrame {
     }//GEN-LAST:event_campoNomeActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-    String nomeDigitado = campoNome.getText().trim();
-    String senhaDigitada = new String(campoSenha.getPassword());
+        String nomeDigitado = campoNome.getText().trim();
+        String senhaDigitada = new String(campoSenha.getPassword());
 
-    // Atalho para a tela secreta (mantido do seu código original)
-    if (nomeDigitado.isEmpty() && senhaDigitada.equals("admin")) {
-        CadastroSecreto t = new CadastroSecreto();
-        t.setVisible(true);
-        t.setLocationRelativeTo(null);
-        this.dispose(); // Fecha a tela de login
-        return;
-    }
+        // Atalho para a tela secreta (mantido do seu código original)
+        if (nomeDigitado.isEmpty() && senhaDigitada.equals("admin")) {
+            CadastroSecreto t = new CadastroSecreto();
+            t.setVisible(true);
+            t.setLocationRelativeTo(null);
+            this.dispose(); // Fecha a tela de login
+            return;
+        }
 
-    // Consulta SQL para buscar o ID e a senha do personal pelo nome
-    String sql = "SELECT id_personal, senha FROM Personais WHERE nome = ?";
-    
-    try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
-        stmt.setString(1, nomeDigitado);
-        
-        try (ResultSet rs = stmt.executeQuery()) {
-            if (rs.next()) {
-                // Personal encontrado no banco
-                int idPersonal = rs.getInt("id_personal");
-                String senhaDoBanco = rs.getString("senha");
-                
-                // Compara a senha digitada com a senha armazenada
-                if (senhaDoBanco.equals(senhaDigitada)) {
-                    // Senha correta! Abre a próxima janela passando o ID no construtor
-                    TelaPrincipal t = new TelaPrincipal(idPersonal); // Substitua "ProximaJanela" pelo nome real da sua classe
-                    t.setVisible(true);
-                    t.setLocationRelativeTo(null);
-                    this.dispose(); // Fecha a tela de login
+        // Consulta SQL para buscar o ID e a senha do personal pelo nome
+        String sql = "SELECT id_personal, senha FROM Personais WHERE nome = ?";
+
+        try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+            stmt.setString(1, nomeDigitado);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    // Personal encontrado no banco
+                    int idPersonal = rs.getInt("id_personal");
+                    String senhaDoBanco = rs.getString("senha");
+
+                    // Compara a senha digitada com a senha armazenada
+                    if (senhaDoBanco.equals(senhaDigitada)) {
+                        // Senha correta! Abre a próxima janela passando o ID no construtor
+                        TelaPrincipal t = new TelaPrincipal(idPersonal); // Substitua "ProximaJanela" pelo nome real da sua classe
+                        t.setVisible(true);
+                        t.setLocationRelativeTo(null);
+
+                        // Logo após validar usuário e senha em TelaLogin.java:
+                        try {
+                            if (this.conexao != null && !this.conexao.isClosed()) {
+                                this.conexao.close();
+                            }
+                        } catch (SQLException ex) {
+                            logger.log(java.util.logging.Level.WARNING, "Erro ao fechar conexão no login", ex);
+                        }
+                        this.dispose(); // Fecha a tela de login
+                    } else {
+                        // Senha incorreta
+                        javax.swing.JOptionPane.showMessageDialog(this, "Usuário ou senha inválidos!");
+                    }
                 } else {
-                    // Senha incorreta
+                    // Nenhum personal encontrado com esse nome
                     javax.swing.JOptionPane.showMessageDialog(this, "Usuário ou senha inválidos!");
                 }
-            } else {
-                // Nenhum personal encontrado com esse nome
-                javax.swing.JOptionPane.showMessageDialog(this, "Usuário ou senha inválidos!");
             }
+
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Erro ao consultar o banco de dados: " + e.getMessage());
         }
-        
-    } catch (SQLException e) {
-        JOptionPane.showMessageDialog(this, "Erro ao consultar o banco de dados: " + e.getMessage());
-    }
     }//GEN-LAST:event_jButton1ActionPerformed
 
     /**
